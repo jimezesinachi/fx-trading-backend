@@ -1,6 +1,7 @@
-import { IsIn, IsString, IsUUID, Matches } from "class-validator";
+import { IsIn, IsString, IsUUID, Matches, NotEquals } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { SUPPORTED_CURRENCIES } from "../../common/enums";
+import { MaxBigIntString } from "../../common/validators/max-bigint.validator";
 
 export class TradeDto {
   @IsUUID()
@@ -17,6 +18,8 @@ export class TradeDto {
 
   @IsString()
   @Matches(/^[0-9]+$/)
+  @NotEquals("0", { message: "amountMinor must be greater than 0" })
+  @MaxBigIntString({ message: "amountMinor exceeds max bigint" })
   @ApiProperty({ example: "500000", description: "Minor units as string" })
   amountMinor!: string;
 }

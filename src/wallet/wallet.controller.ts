@@ -2,7 +2,6 @@ import {
   Body,
   Controller,
   Get,
-  Headers,
   HttpCode,
   Post,
   UseGuards,
@@ -36,6 +35,7 @@ import { TradeResponseDto } from "./dto/responses/trade-response.dto";
 import { ErrorResponseDto } from "../common/dto/error-response.dto";
 import { errorExample } from "../common/errors";
 import { IdempotencyService } from "../idempotency/idempotency.service";
+import { IdempotencyKey } from "../idempotency/idempotency-key.decorator";
 
 @Controller("wallet")
 @UseGuards(JwtAuthGuard)
@@ -103,6 +103,7 @@ export class WalletController {
       examples: {
         amountInvalid: { value: errorExample("AMOUNT_INVALID") },
         missingKey: { value: errorExample("IDEMPOTENCY_KEY_REQUIRED") },
+        invalidKey: { value: errorExample("IDEMPOTENCY_KEY_INVALID") },
         keyReuse: {
           value: errorExample("IDEMPOTENCY_KEY_REUSE_DIFFERENT_PAYLOAD"),
         },
@@ -130,9 +131,8 @@ export class WalletController {
   async fund(
     @CurrentUser() user: AuthUser,
     @Body() dto: FundWalletDto,
-    @Headers("Idempotency-Key") idempotencyKey: string,
+    @IdempotencyKey() idempotencyKey: string,
   ): Promise<FundResponseDto> {
-    this.idempotencyService.validateKey({ key: idempotencyKey });
     const requestHash = this.idempotencyService.computeRequestHash({
       userId: user.userId,
       endpoint: "wallet:fund",
@@ -212,6 +212,9 @@ export class WalletController {
         missingKey: {
           value: errorExample("IDEMPOTENCY_KEY_REQUIRED"),
         },
+        invalidKey: {
+          value: errorExample("IDEMPOTENCY_KEY_INVALID"),
+        },
         keyReuse: {
           value: errorExample("IDEMPOTENCY_KEY_REUSE_DIFFERENT_PAYLOAD"),
         },
@@ -245,9 +248,8 @@ export class WalletController {
   async convert(
     @CurrentUser() user: AuthUser,
     @Body() dto: ConvertDto,
-    @Headers("Idempotency-Key") idempotencyKey: string,
+    @IdempotencyKey() idempotencyKey: string,
   ): Promise<ConvertResponseDto> {
-    this.idempotencyService.validateKey({ key: idempotencyKey });
     const requestHash = this.idempotencyService.computeRequestHash({
       userId: user.userId,
       endpoint: "wallet:convert",
@@ -337,6 +339,9 @@ export class WalletController {
         missingKey: {
           value: errorExample("IDEMPOTENCY_KEY_REQUIRED"),
         },
+        invalidKey: {
+          value: errorExample("IDEMPOTENCY_KEY_INVALID"),
+        },
         keyReuse: {
           value: errorExample("IDEMPOTENCY_KEY_REUSE_DIFFERENT_PAYLOAD"),
         },
@@ -370,9 +375,8 @@ export class WalletController {
   async trade(
     @CurrentUser() user: AuthUser,
     @Body() dto: TradeDto,
-    @Headers("Idempotency-Key") idempotencyKey: string,
+    @IdempotencyKey() idempotencyKey: string,
   ): Promise<TradeResponseDto> {
-    this.idempotencyService.validateKey({ key: idempotencyKey });
     const requestHash = this.idempotencyService.computeRequestHash({
       userId: user.userId,
       endpoint: "wallet:trade",

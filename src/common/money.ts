@@ -1,4 +1,5 @@
 import { throwAppError } from "./errors";
+import { MAX_BIGINT } from "./validators/max-bigint.validator";
 
 const RATE_SCALE = 100000000n; // 1e8
 
@@ -12,6 +13,10 @@ export const assertPositiveIntegerString = (input: {
 
   if (input.value === "0") {
     throwAppError("AMOUNT_INVALID");
+  }
+
+  if (input.value.length > MAX_BIGINT.length || (input.value.length === MAX_BIGINT.length && input.value > MAX_BIGINT)) {
+    throwAppError("AMOUNT_TOO_LARGE");
   }
 };
 

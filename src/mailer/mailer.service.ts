@@ -37,11 +37,24 @@ export class MailerService {
       throw new Error("Missing mailer configuration!");
     }
 
-    await this.transporter.sendMail({
+    const timeoutMs = 7000;
+    const sendPromise = this.transporter.sendMail({
       from: this.fromEmail,
       to: input.email,
       subject: "Your OTP Verification Code",
       text: `Your OTP is ${input.otp}. It expires in ${config.otpTtlMinutes} minutes.`,
     });
+
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error("Email send timeout")), timeoutMs);
+    });
+
+    try {
+      await Promise.race([sendPromise, timeoutPromise]);
+    } catch (error) {
+      // Fail gracefully: OTP already saved; email delivery can be retried by client.
+      // eslint-disable-next-line no-console
+      console.warn("Failed to send OTP email", error);
+    }
   }
 }

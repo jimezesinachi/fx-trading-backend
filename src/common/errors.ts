@@ -28,8 +28,10 @@ export type AppErrorKey =
   | "AMOUNT_INVALID"
   | "UNAUTHORIZED"
   | "IDEMPOTENCY_KEY_REQUIRED"
+  | "IDEMPOTENCY_KEY_INVALID"
   | "IDEMPOTENCY_KEY_REUSE_DIFFERENT_PAYLOAD"
-  | "IDEMPOTENCY_IN_PROGRESS";
+  | "IDEMPOTENCY_IN_PROGRESS"
+  | "AMOUNT_TOO_LARGE";
 
 interface AppErrorDefinition {
   message: string;
@@ -138,6 +140,11 @@ const APP_ERRORS: Record<AppErrorKey, AppErrorDefinition> = {
     error: "Bad Request",
     statusCode: 400,
   },
+  IDEMPOTENCY_KEY_INVALID: {
+    message: "Idempotency-Key must be a valid UUID v4",
+    error: "Bad Request",
+    statusCode: 400,
+  },
   IDEMPOTENCY_KEY_REUSE_DIFFERENT_PAYLOAD: {
     message: "Idempotency key reused with different payload",
     error: "Bad Request",
@@ -147,6 +154,11 @@ const APP_ERRORS: Record<AppErrorKey, AppErrorDefinition> = {
     message: "Idempotent request in progress",
     error: "Conflict",
     statusCode: 409,
+  },
+  AMOUNT_TOO_LARGE: {
+    message: "amountMinor exceeds max bigint",
+    error: "Bad Request",
+    statusCode: 400,
   },
 };
 

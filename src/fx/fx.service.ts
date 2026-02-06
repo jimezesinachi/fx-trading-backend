@@ -82,16 +82,16 @@ export class FxService {
       quote: input.quote,
     });
 
-    if (rateFromConversionRates) {
-      return rateFromConversionRates;
+    if (rateFromConversionRates !== null) {
+      return this.validateRate(rateFromConversionRates);
     }
 
     const directRate = data["conversion_rate"];
     if (typeof directRate === "number") {
-      return String(directRate);
+      return this.validateRate(String(directRate));
     }
 
-    throw new Error("Unsupported FX API response!");
+    return throwAppError("FX_UNAVAILABLE");
   }
 
   private readRateField(input: {
@@ -110,6 +110,16 @@ export class FxService {
     }
 
     return null;
+  }
+
+  private validateRate(rateText: string): string {
+    if (!/^[0-9]+(\.[0-9]+)?$/.test(rateText)) {
+      return throwAppError("FX_UNAVAILABLE");
+    }
+    if (Number(rateText) <= 0) {
+      return throwAppError("FX_UNAVAILABLE");
+    }
+    return rateText;
   }
 
   private getConfig(): AppConfig {

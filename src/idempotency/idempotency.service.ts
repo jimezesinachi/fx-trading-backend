@@ -12,13 +12,6 @@ export class IdempotencyService {
     private readonly repo: Repository<IdempotencyRecordEntity>,
   ) {}
 
-  validateKey(input: { key: string | undefined }): void {
-    const key = input.key;
-    if (!key || key.trim().length < 16) {
-      throwAppError("IDEMPOTENCY_KEY_REQUIRED");
-    }
-  }
-
   computeRequestHash(input: {
     payload: string;
     userId: string;
